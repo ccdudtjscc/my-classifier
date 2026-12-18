@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>사내 IT 요청 분류기</title>
+<meta name="description" content="IT 요청 한 줄을 넣으면 칸 · 긴급도 · 이유가 나옵니다. 문장과 정답은 직접 만들었습니다.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+
+  <header class="top">
+    <div class="badge">2주 · 빈 폴더에서</div>
+    <h1>사내 IT 요청 분류기</h1>
+    <p class="muted">요청 한 줄을 넣으면 <b>칸 · 긴급도 · 이유</b>가 나옵니다.
+      기준은 <b>사람이 정했고</b>, AI는 그 기준을 따릅니다.</p>
+  </header>
+
+  <div class="model-pick">
+    <label for="model-select" class="label">AI 모델</label>
+    <select id="model-select"></select>
+    <input id="model-custom" type="text" placeholder="모델 이름 (예: gemini-…)" maxlength="64"
+           autocomplete="off" spellcheck="false" hidden>
+    <p id="model-now" class="small muted"></p>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="try" aria-selected="true">분류</button>
+    <button role="tab" data-tab="score" aria-selected="false">채점</button>
+    <button role="tab" data-tab="rules" aria-selected="false">기준</button>
+  </nav>
+
+  <section id="tab-try" class="panel">
+    <label for="input" class="label">IT 요청</label>
+    <textarea id="input" rows="4" placeholder="예) 비밀번호를 잊어버려서 로그인이 안 돼요."></textarea>
+    <div class="row">
+      <button id="btn-sample" class="ghost">예시 문장 넣기</button>
+      <button id="btn-classify" class="primary">분류하기</button>
+    </div>
+
+    <div id="sent" class="sent" hidden>
+      <div class="label">보낸 문장 <span class="muted small">— 내 컴퓨터에서 가린 뒤</span></div>
+      <p id="sent-text"></p>
+      <p id="sent-found" class="small"></p>
+    </div>
+
+    <div id="result" hidden>
+      <div class="card" id="card-main">
+        <div class="by" id="main-by"></div>
+        <div class="chips" id="main-chips"></div>
+        <p class="reason" id="main-reason"></p>
+      </div>
+      <div class="card sub" id="card-rule">
+        <div class="by">규칙이라면</div>
+        <div class="chips" id="rule-chips"></div>
+        <p class="reason small" id="rule-reason"></p>
+      </div>
+      <p id="note" class="note" hidden></p>
+    </div>
+  </section>
+
+  <section id="tab-score" class="panel" hidden>
+    <p class="muted">내가 정답을 붙인 <b>30개</b>로 잽니다. 가장 나쁜 실수는 <b>보안을 다른 칸으로 놓치는 것</b>입니다.</p>
+    <div class="row">
+      <button id="btn-score-rule" class="primary">규칙으로 채점</button>
+      <button id="btn-score-ai" class="ghost">AI로 채점</button>
+    </div>
+    <p id="score-msg" class="note" hidden></p>
+
+    <table id="score-table" class="score" hidden>
+      <thead><tr><th></th><th>규칙</th><th id="th-ai">AI</th></tr></thead>
+      <tbody>
+        <tr><th>칸</th><td data-k="rule-category">—</td><td data-k="ai-category">—</td></tr>
+        <tr><th>긴급도</th><td data-k="rule-urgency">—</td><td data-k="ai-urgency">—</td></tr>
+        <tr><th>둘 다 맞음</th><td data-k="rule-all">—</td><td data-k="ai-all">—</td></tr>
+        <tr><th>보안을 다른 칸으로 놓침</th><td data-k="rule-sec">—</td><td data-k="ai-sec">—</td></tr>
+        <tr><th>답을 못 받음</th><td data-k="rule-blank">—</td><td data-k="ai-blank">—</td></tr>
+      </tbody>
+    </table>
+
+    <div id="wrong" hidden>
+      <h3>틀린 문장 <span id="wrong-who" class="muted small"></span></h3>
+      <ol id="wrong-list" class="wrong"></ol>
+    </div>
+    <a id="btn-download" class="ghost" download="ai_채점결과.json" hidden>AI 채점 결과 내려받기</a>
+  </section>
+
+  <section id="tab-rules" class="panel" hidden>
+    <p id="owner" class="note"></p>
+    <h3>칸</h3>
+    <table class="crit"><tbody id="crit-cats"></tbody></table>
+    <p class="small"><b>여러 칸에 걸치면</b> <span id="crit-priority"></span></p>
+    <p class="small muted" id="crit-priority-reason"></p>
+    <h3>긴급도</h3>
+    <p class="small" id="crit-urg"></p>
+    <h3>규칙의 낱말 <span class="muted small">— 연습용 문장에서 뽑음</span></h3>
+    <ul id="kw-list" class="small kw"></ul>
+  </section>
+
+  <footer class="fineprint">
+    문장은 모두 지어낸 것입니다. 이름 · 전화번호 · 사번은 <b>브라우저 안에서</b> 가린 뒤 보냅니다.
+    넣은 문장은 저장하지 않습니다.
+  </footer>
+</main>
+
+<script src="rules.js"></script>
+<script src="mask.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
