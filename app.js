@@ -165,7 +165,6 @@
 
   $("#btn-score-rule").addEventListener("click", () => {
     showScore("rule", Rules.score(S.test, r => ruleOf(Mask.mask(r.text).masked)), 0);
-    $("#score-msg").hidden = true;
   });
 
   $("#btn-score-ai").addEventListener("click", async () => {
